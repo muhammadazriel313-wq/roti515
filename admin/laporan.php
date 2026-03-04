@@ -1,4 +1,4 @@
-  <?php
+<?php
   session_start();
   if(!isset($_SESSION['admin'])){
       header("Location: login.php");
@@ -44,6 +44,38 @@
       .hidden-riwayat {
         display: none;
       }
+
+      /* MODIFIKASI: Style untuk tombol hapus dan efek baris */
+      .btn-hapus {
+        background-color: #dc3545; /* Warna merah */
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .btn-hapus:hover {
+        background-color: #c82333;
+      }
+      .deleting-row {
+        background-color: #f8d7da !important; /* Warna merah muda */
+        transition: background-color 0.3s ease;
+      }
+      /* Style untuk notifikasi */
+      .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        color: #fff;
+      }
+      .alert-success {
+        background-color: #28a745; /* Hijau */
+      }
+      .alert-error {
+        background-color: #dc3545; /* Merah */
+      }
     </style>
   </head>
   <body>
@@ -59,6 +91,18 @@
     </div>
 
     <div class="main-content">
+      <!-- MODIFIKASI: Tambahkan blok untuk menampilkan pesan sukses/error -->
+      <?php
+      if (isset($_SESSION['message'])) {
+          echo '<div class="alert alert-success">' . $_SESSION['message'] . '</div>';
+          unset($_SESSION['message']);
+      }
+      if (isset($_SESSION['error'])) {
+          echo '<div class="alert alert-error">' . $_SESSION['error'] . '</div>';
+          unset($_SESSION['error']);
+      }
+      ?>
+
       <header>
         <h1>Laporan Penjualan</h1>
         <p>Rekap pesanan yang telah selesai ✅</p>
@@ -78,13 +122,15 @@
               <th>Metode</th>
               <th>Status</th>
               <th>Tanggal</th>
+              <th>Aksi</th> <!-- MODIFIKASI: Tambahkan kolom aksi -->
             </tr>
           </thead>
           <tbody>
           <?php
           $query = mysqli_query($koneksi, "SELECT * FROM laporan ORDER BY tanggal DESC");
           while ($laporan = mysqli_fetch_assoc($query)) {
-              echo "<tr>";
+              // MODIFIKASI: Berikan ID unik pada setiap baris
+              echo "<tr id='row-".$laporan['id']."'>";
               echo "<td>".$laporan['id']."</td>";
               echo "<td>".$laporan['nama_pembeli']."</td>";
               echo "<td>".$laporan['no_telpon']."</td>";
@@ -93,6 +139,10 @@
               echo "<td>".$laporan['metode_pembayaran']."</td>";
               echo "<td class='status Selesai'>selesai</td>";
               echo "<td>".$laporan['tanggal']."</td>";
+              // MODIFIKASI: Tambahkan tombol hapus
+              echo "<td>
+                      <button class='btn-hapus' onclick='confirmDelete(".$laporan['id'].")'>🗑️ Hapus</button>
+                    </td>";
               echo "</tr>";
           }
           ?>
@@ -118,7 +168,6 @@
         <div class="card">
           <h3>Total Pendapatan Saat Ini</h3>
           <p>Rp<?= number_format($totalPendapatan,0,',','.') ?></p>
-          <!-- MODIFIKASI: Tambahkan tombol riwayat -->
           <div>
               <a href="reset_pendapatan.php" class="btn-reset" onclick="return confirm('Apakah Anda yakin ingin mereset pendapatan saat ini? Pendapatan ini akan disimpan ke riwayat.')">🔄 Reset & Simpan</a>
               <button id="toggleRiwayatBtn" class="btn-history">📈 Lihat Riwayat</button>
@@ -126,7 +175,7 @@
         </div>
       </section>
 
-      <!-- MODIFIKASI: Bungkus tabel riwayat ke dalam div tersembunyi -->
+      <!-- Bungkus tabel riwayat ke dalam div tersembunyi -->
       <div id="riwayat-container" class="hidden-riwayat">
           <section class="table-section">
               <h2>Riwayat Pemasukan Per Periode</h2>
@@ -149,11 +198,11 @@
                               echo "<td>".$no++."</td>";
                               echo "<td>Rp".number_format($riwayat['total_pendapatan'],0,',','.')."</td>";
                               echo "<td>".date('d F Y, H:i', strtotime($riwayat['tanggal_reset']))."</td>";
-                              echo "<td>".$riwayat['admin_username']."</td>"; // Tambahan disini//
+                              echo "<td>".$riwayat['admin_username']."</td>";
                               echo "</tr>";
                           }
                       } else {
-                          echo "<tr><td colspan='3' style='text-align:center;'>Belum ada riwayat pemasukan.</td></tr>";
+                          echo "<tr><td colspan='4' style='text-align:center;'>Belum ada riwayat pemasukan.</td></tr>";
                       }
                       ?>
                   </tbody>
@@ -213,23 +262,34 @@
 
     </div>
 
-    <!-- MODIFIKASI: Tambahkan JavaScript untuk toggle -->
+    <!-- MODIFIKASI: Tambahkan JavaScript untuk toggle dan konfirmasi hapus -->
     <script>
       const toggleBtn = document.getElementById('toggleRiwayatBtn');
       const riwayatContainer = document.getElementById('riwayat-container');
 
       toggleBtn.addEventListener('click', function() {
-        // Cek apakah container sedang disembunyikan
         if (riwayatContainer.classList.contains('hidden-riwayat')) {
-          // Jika ya, tampilkan container dan ganti teks tombol
           riwayatContainer.classList.remove('hidden-riwayat');
           toggleBtn.textContent = '📉 Tutup Riwayat';
         } else {
-          // Jika tidak, sembunyikan container dan kembalikan teks tombol
           riwayatContainer.classList.add('hidden-riwayat');
           toggleBtn.textContent = '📈 Lihat Riwayat';
         }
       });
+
+      // MODIFIKASI: Fungsi untuk konfirmasi dan efek hapus
+      function confirmDelete(id) {
+        if (confirm('Apakah Anda yakin ingin menghapus data laporan ini?')) {
+          const row = document.getElementById('row-' + id);
+          if(row) {
+            row.classList.add('deleting-row');
+          }
+
+          setTimeout(() => {
+            window.location.href = 'hapus_laporan.php?id=' + id;
+          }, 300); // 300ms delay untuk efek visual
+        }
+      }
     </script>
 
   </body>

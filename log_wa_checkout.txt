@@ -141,3 +141,12 @@
 2025-12-03 08:32:11 | Target: 625678543245 | Response: {"detail":"success! message in queue","id":[133775730],"process":"pending","quota":{"6289654957080":{"details":"deduced from total quota","quota":831,"remaining":830,"used":1}},"requestid":255302131,"status":true,"target":["625678543245"]}
 2025-12-03 08:51:27 | Target: 625678543245 | Response: {"detail":"success! message in queue","id":[133781604],"process":"pending","quota":{"6289654957080":{"details":"deduced from total quota","quota":830,"remaining":829,"used":1}},"requestid":255350003,"status":true,"target":["625678543245"]}
 2025-12-03 08:53:47 | Target: 6287777027019 | Response: {"detail":"success! message in queue","id":[133781923],"process":"pending","quota":{"6289654957080":{"details":"deduced from total quota","quota":829,"remaining":828,"used":1}},"requestid":255355092,"status":true,"target":["6287777027019"]}
+2025-12-09 16:48:21 | Target: 6287890432678 | Response: {"detail":"success! message in queue","id":[134613057],"process":"pending","quota":{"6289654957080":{"details":"deduced from total quota","quota":828,"remaining":827,"used":1}},"requestid":273996576,"status":true,"target":["6287890432678"]}
+2026-02-04 06:46:59 | Target: 6285755354846 | Response: {"reason":"request invalid on disconnected device","requestid":367455467,"status":false}
+2026-02-12 04:33:56 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379127628,"status":false}
+2026-02-12 04:33:57 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379127635,"status":false}
+2026-02-12 04:58:36 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379154594,"status":false}
+2026-02-12 04:58:50 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379154637,"status":false}
+2026-02-12 04:59:21 | Target: 6285648838045 | Response: 
+2026-02-12 05:10:21 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379168715,"status":false}
+2026-02-12 05:10:22 | Target: 6285648838045 | Response: {"reason":"request invalid on disconnected device","requestid":379168728,"status":false}
